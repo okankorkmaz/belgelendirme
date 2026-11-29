@@ -20,6 +20,13 @@ export interface ProgramRules {
     bonusPerCategoryTry: number;
     bonusEntrepreneurFlags: EntrepreneurFlag[];
   };
+  /** Proje tanıtım videosu yükleme şartları. */
+  video: {
+    maxDurationSec: number;
+    maxSizeBytes: number;
+    /** Küçük harf, noktasız uzantılar. */
+    allowedExtensions: string[];
+  };
 }
 
 export interface BudgetCategoryRule {

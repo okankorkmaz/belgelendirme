@@ -37,6 +37,12 @@ export const KOSGEB_GDP_ISGELISTIRME_2026_1: ProgramRules = {
     bonusPerCategoryTry: 250_000,
     bonusEntrepreneurFlags: ["kadin", "genc", "engelli", "gazi", "sehit_yakini"],
   },
+  video: {
+    maxDurationSec: 600,
+    // "100 MB" sınırı ikili (MiB) değil ondalık okunarak güvenli tarafta kalınır.
+    maxSizeBytes: 100_000_000,
+    allowedExtensions: ["mp4", "avi", "mpeg", "mpg"],
+  },
 };
 
 /** Başvuru Kontrol Formu maddeleri (program_versions.checklist). Ağırlıkların toplamı 100. */

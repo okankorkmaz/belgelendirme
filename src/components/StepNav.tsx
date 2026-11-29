@@ -2,26 +2,26 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-
-const STEPS = [
-  { slug: "", label: "0. Uygunluk" },
-  { slug: "profil", label: "1. Şirket profili" },
-  { slug: "anket", label: "2. Proje anketi" },
-  { slug: "butce", label: "3. Bütçe" },
-  { slug: "taslak", label: "4. AI taslak" },
-  { slug: "kontrol", label: "5. Kontrol" },
-  { slug: "cikti", label: "6. Çıktı paketi" },
-];
+import { useEffect } from "react";
+import { trackStepView } from "@/app/panel/basvuru/[id]/actions";
+import { STEPS, stepFromPath } from "@/lib/steps";
 
 export function StepNav({ applicationId }: { applicationId: string }) {
   const pathname = usePathname();
   const base = `/panel/basvuru/${applicationId}`;
+  const current = stepFromPath(pathname, applicationId);
+
+  // Pilot ölçümü: hangi adıma ne zaman gelindi (terk noktası ve tamamlama süresi için).
+  useEffect(() => {
+    if (current !== null) void trackStepView(applicationId, current).catch(() => undefined);
+  }, [applicationId, current]);
+
   return (
     <nav aria-label="Başvuru adımları" className="overflow-x-auto print:hidden">
       <ol className="flex min-w-max gap-2">
         {STEPS.map((s) => {
           const href = s.slug ? `${base}/${s.slug}` : base;
-          const active = pathname === href;
+          const active = current === s.slug;
           return (
             <li key={s.slug}>
               <Link
