@@ -4,6 +4,14 @@ import { NextResponse, type NextRequest } from "next/server";
 const PROTECTED_PREFIXES = ["/panel"];
 
 export async function middleware(request: NextRequest) {
+  // Supabase, izin listesinde olmayan bir dönüş adresinde girişi site köküne ?code= ile gönderir.
+  // Bu durumda kodu oturuma çevirmek için callback'e aktar.
+  if (request.nextUrl.pathname === "/" && request.nextUrl.searchParams.has("code")) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/auth/callback";
+    return NextResponse.redirect(url);
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
