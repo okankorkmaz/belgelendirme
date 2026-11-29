@@ -51,6 +51,7 @@ function SectionCard({
   const [draft, setDraft] = useState(state?.contentMd ?? "");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const [manual, setManual] = useState(false);
   const dirty = draft !== (state?.contentMd ?? "");
 
   function generate() {
@@ -77,6 +78,17 @@ function SectionCard({
     <section className="rounded-lg border border-gray-200 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="font-semibold">{meta.title}</h3>
+        <div className="flex gap-2">
+        {!state && !manual && (
+          <button
+            type="button"
+            onClick={() => setManual(true)}
+            disabled={pending}
+            className="rounded-md border border-blue-700 px-4 py-1.5 text-sm font-medium text-blue-700 disabled:opacity-60"
+          >
+            Elle yaz
+          </button>
+        )}
         <button
           type="button"
           onClick={generate}
@@ -85,8 +97,9 @@ function SectionCard({
         >
           {pending ? "Çalışıyor…" : state ? "Yeniden üret" : "Üret"}
         </button>
+        </div>
       </div>
-      {state && (
+      {(state || manual) && (
         <div className="mt-3 flex flex-col gap-3">
           <textarea
             value={draft}
@@ -95,7 +108,7 @@ function SectionCard({
             className="rounded-md border border-gray-300 px-3 py-2 font-mono text-sm"
             aria-label={`${meta.title} metni`}
           />
-          {state.checks && <Checks checks={state.checks} wordRange={meta.wordRange} />}
+          {state?.checks && <Checks checks={state.checks} wordRange={meta.wordRange} />}
           {dirty && (
             <div>
               <button type="button" onClick={save} disabled={pending} className="rounded-md border border-blue-700 px-4 py-1.5 text-sm text-blue-700">
