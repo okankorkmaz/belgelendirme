@@ -36,6 +36,8 @@ cp .env.example .env.local
 | `ANTHROPIC_API_KEY` | Anthropic konsolundan aldığınız anahtar |
 | `ANTHROPIC_MODEL` | Anthropic konsolundaki Models sayfasında gördüğünüz güncel model adı |
 
+API kredisi yüklemeden uygulamayı denemek için dosyaya `AI_MODE=demo` satırını ekleyin. Bu modda taslak adımı yapay zekâ çağırmaz; cevaplarınızı bölüm başlıkları altında toplar ve metnin başına "Deneme modu" notu koyar. Pilot raporu bu bölümleri AI bölümü saymaz. Gerçek pilota geçmeden satırı silin ve `npm run dev`'i yeniden başlatın.
+
 Bu dosya Git'e girmez; anahtarı kimseyle paylaşmayın, sohbete yazmayın.
 
 ## 3. Her oturumda
@@ -73,4 +75,5 @@ Tamamlama süresi, 2 saat içinde bitirenler, terk edilen adımlar ve AI bölüm
 | `db:start` "Docker daemon" hatası | Docker Desktop'ı açıp tekrar deneyin |
 | Giriş bağlantısı açılınca tekrar giriş sayfası | Adresi `http://127.0.0.1:3000` olarak açın |
 | Taslak adımında "AI yapılandırılmamış" | `.env.local` içinde `ANTHROPIC_API_KEY` ve `ANTHROPIC_MODEL` dolu mu bakın, `npm run dev`'i yeniden başlatın |
+| Taslak adımında "Taslak üretilemedi" | API hesabında kredi olmayabilir: Anthropic konsolu → Plans & Billing. Beklerken `AI_MODE=demo` kullanabilirsiniz |
 | "Yayınlanmış program versiyonu bulunamadı" | `npm run db:reset` ile kural setini yükleyin (yalnızca pilot başlamadan önce) |

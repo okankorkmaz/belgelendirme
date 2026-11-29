@@ -86,3 +86,27 @@ describe("generateSection", () => {
     expect(create).not.toHaveBeenCalled();
   });
 });
+
+describe("generateSection deneme modu", () => {
+  afterEach(() => {
+    vi.clearAllMocks();
+    delete process.env.AI_MODE;
+  });
+
+  it("AI_MODE=demo iken API çağırmadan cevaplardan şablon üretir", async () => {
+    process.env.AI_MODE = "demo";
+    const r = await generateSection(ozet, input, "app-1");
+
+    expect(create).not.toHaveBeenCalled();
+    expect(r.promptVersion).toBe("demo");
+    expect(r.contentMd).toContain("Deneme modu");
+    expect(r.contentMd).toContain("Hibe asistanı");
+    const yenilik = SECTIONS.find((s) => s.code === "yenilik")!;
+    expect((await generateSection(yenilik, input, "app-1")).contentMd).toContain("[EKSİK BİLGİ: F4");
+  });
+
+  it("anahtar olmasa da deneme modunda hata vermez", async () => {
+    process.env.AI_MODE = "demo";
+    await expect(generateSection(ozet, input, "app-1")).resolves.toBeTruthy();
+  });
+});

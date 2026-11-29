@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { buildBudgetTable, buildSectionContext, type ContextInput } from "./context";
 import { PROGRAM_CONSTANT_NUMBERS, PROMPT_VERSION, SYSTEM_PROMPT, type SectionDef } from "./prompts";
 import { verifyOutput, type Verification } from "./verify";
+import { buildDemoSection, DEMO_PROMPT_VERSION, isDemoMode } from "./demo";
 
 export interface GeneratedSection {
   contentMd: string;
@@ -44,6 +45,15 @@ export async function generateSection(
   if (section.deterministic) {
     const contentMd = buildBudgetTable(input);
     return { contentMd, verification: verifyOutput(contentMd, context), promptVersion: "deterministic" };
+  }
+
+  if (isDemoMode()) {
+    const contentMd = buildDemoSection(section, input);
+    return {
+      contentMd,
+      verification: verifyOutput(contentMd, context, { wordRange: section.wordRange }),
+      promptVersion: DEMO_PROMPT_VERSION,
+    };
   }
 
   const { apiKey, model } = aiConfig();

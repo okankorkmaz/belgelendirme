@@ -26,7 +26,8 @@ async function main() {
       applicationId: s.application_id,
       sectionCode: s.section_code,
       userEdited: s.user_edited,
-      aiGenerated: !!s.generated_by_prompt_version && s.generated_by_prompt_version !== "deterministic",
+      aiGenerated: !!s.generated_by_prompt_version && s.generated_by_prompt_version !== "deterministic" &&
+        s.generated_by_prompt_version !== "demo",
     })),
   );
   console.log(formatPilotReport(summary));
