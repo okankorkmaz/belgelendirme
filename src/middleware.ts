@@ -12,6 +12,10 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  // Callback oturumu kendisi yazar. Middleware burada eski bir oturumu yenilemeye çalışırsa
+  // yanıta çerez silme başlıkları ekleyip yeni girişi ezebilir.
+  if (request.nextUrl.pathname === "/auth/callback") return NextResponse.next();
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
