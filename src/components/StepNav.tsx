@@ -9,6 +9,7 @@ const STEPS = [
   { slug: "anket", label: "2. Proje anketi" },
   { slug: "butce", label: "3. Bütçe" },
   { slug: "taslak", label: "4. AI taslak" },
+  { slug: "kontrol", label: "5. Kontrol" },
 ];
 
 export function StepNav({ applicationId }: { applicationId: string }) {
