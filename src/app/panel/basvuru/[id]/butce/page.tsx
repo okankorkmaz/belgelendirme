@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { loadApplication, requireUser } from "@/lib/applications";
 import { BudgetEditor, type EditorItem } from "./BudgetEditor";
 
@@ -27,6 +28,11 @@ export default async function ButcePage({ params }: { params: Promise<{ id: stri
         </p>
       </div>
       <BudgetEditor applicationId={id} rules={rules} flags={company.entrepreneur_flags} initialItems={items} />
+      <div>
+        <Link href={`/panel/basvuru/${id}/taslak`} className="text-blue-700">
+          AI taslağa geç →
+        </Link>
+      </div>
     </div>
   );
 }
