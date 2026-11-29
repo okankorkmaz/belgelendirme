@@ -1,10 +1,7 @@
 import Link from "next/link";
-import { loadApplication, requireUser } from "@/lib/applications";
-import { SECTIONS } from "@/lib/ai/prompts";
-import type { Verification } from "@/lib/ai/verify";
-import { computeCompliance, type ChecklistRule } from "@/lib/compliance";
-import { validateBudget } from "@/lib/rules/budget";
-import { SURVEY_CODES } from "@/lib/survey";
+import { loadApplication } from "@/lib/applications";
+import type { ChecklistRule } from "@/lib/compliance";
+import { computeReadiness, loadApplicationData } from "@/lib/readiness";
 import { DocumentChecklist } from "./DocumentChecklist";
 
 /** Başarısız maddeden kullanıcıyı düzelteceği adıma götürür. */
@@ -23,35 +20,7 @@ const FIX_STEP: Record<ChecklistRule, string | null> = {
 export default async function KontrolPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const ctx = await loadApplication(id);
-  const { supabase } = await requireUser();
-  const [{ data: answers }, { data: budgetRows }, { data: sectionRows }] = await Promise.all([
-    supabase.from("survey_answers").select("question_code, answer").eq("application_id", id),
-    supabase.from("budget_items").select("id, category, description, amount_try").eq("application_id", id),
-    supabase.from("sections").select("section_code, content_md, checks").eq("application_id", id),
-  ]);
-
-  const budgetItems = (budgetRows ?? []).map((b) => ({
-    id: b.id,
-    category: b.category,
-    description: b.description,
-    amountTry: Number(b.amount_try),
-  }));
-
-  const result = computeCompliance(ctx.checklist.items, {
-    eligibility: ctx.application.eligibility,
-    answeredCodes: (answers ?? []).filter((a) => a.answer.trim()).map((a) => a.question_code),
-    surveyCodes: SURVEY_CODES,
-    expectedSections: SECTIONS.map((s) => ({ code: s.code, title: s.title })),
-    sections: Object.fromEntries(
-      (sectionRows ?? []).map((s) => [s.section_code, { contentMd: s.content_md, checks: s.checks as Verification | null }]),
-    ),
-    budget: validateBudget(budgetItems, ctx.rules, ctx.company.entrepreneur_flags),
-    budgetItemCount: budgetItems.length,
-    documents: ctx.checklist.documents,
-    documentsDone: ctx.application.documents,
-  });
-
-  await supabase.from("applications").update({ readiness_score: result.score }).eq("id", id);
+  const result = await computeReadiness(ctx, await loadApplicationData(id));
 
   const ruleOf = Object.fromEntries(ctx.checklist.items.map((i) => [i.code, i.rule]));
   const scoreColor = result.blocked ? "text-red-700" : result.score >= 80 ? "text-green-800" : "text-amber-800";
@@ -68,6 +37,9 @@ export default async function KontrolPage({ params }: { params: Promise<{ id: st
               ? "Tüm maddeler tamam. Çıktı paketini hazırlayabilirsiniz."
               : "Gönderilebilir durumda; aşağıdaki uyarıları düzeltmek puanınızı artırır."}
         </p>
+        <Link href={`/panel/basvuru/${id}/cikti`} className="mt-3 inline-block text-sm text-blue-700">
+          Çıktı paketine geç →
+        </Link>
         <p className="mt-1 text-xs text-gray-500">
           Bu skor kurul puanı değildir; dosyanın biçimsel olarak eksiksiz olup olmadığını ölçer.
         </p>

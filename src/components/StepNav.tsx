@@ -10,13 +10,14 @@ const STEPS = [
   { slug: "butce", label: "3. Bütçe" },
   { slug: "taslak", label: "4. AI taslak" },
   { slug: "kontrol", label: "5. Kontrol" },
+  { slug: "cikti", label: "6. Çıktı paketi" },
 ];
 
 export function StepNav({ applicationId }: { applicationId: string }) {
   const pathname = usePathname();
   const base = `/panel/basvuru/${applicationId}`;
   return (
-    <nav aria-label="Başvuru adımları" className="overflow-x-auto">
+    <nav aria-label="Başvuru adımları" className="overflow-x-auto print:hidden">
       <ol className="flex min-w-max gap-2">
         {STEPS.map((s) => {
           const href = s.slug ? `${base}/${s.slug}` : base;
