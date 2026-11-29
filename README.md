@@ -12,7 +12,8 @@ Gereksinimler: Node.js 20+, Docker (yerel Supabase için).
 npm install
 npm run db:start          # yerel Supabase'i başlatır, migration'ları uygular
 cp .env.example .env.local
-# db:start çıktısındaki "anon key" değerini .env.local içine yazın
+# db:start çıktısındaki anahtarları ve Anthropic ayarlarını .env.local içine yazın
+# (ayrıntı: docs/yerel-pilot.md)
 npm run dev               # http://127.0.0.1:3000
 ```
 
@@ -24,6 +25,8 @@ Giriş e-posta bağlantısıyla yapılır. Yerelde gönderilen e-postalar Supaba
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript kontrolü |
 | `npm test` | Vitest birim testleri |
+| `npm run seed:generate` | `supabase/seed.sql` dosyasını TypeScript kural setinden yeniden üretir |
+| `npm run pilot:report` | Pilot ölçüm raporu (servis rolü anahtarı gerekir) |
 
 ## Yapı
 
@@ -35,3 +38,4 @@ Giriş e-posta bağlantısıyla yapılır. Yerelde gönderilen e-postalar Supaba
 ## Dokümanlar
 
 - [Teknik tasarım](docs/teknik-tasarim.md)
+- [Pilotu yerel bilgisayarda çalıştırma](docs/yerel-pilot.md)
