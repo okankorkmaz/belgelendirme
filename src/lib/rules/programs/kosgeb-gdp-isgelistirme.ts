@@ -1,4 +1,5 @@
 import type { ProgramRules } from "../types";
+import type { ChecklistItem, DocumentDef } from "@/lib/compliance";
 
 /**
  * KOSGEB Girişimci Destek Programı — İş Geliştirme Desteği, kural seti 2026.1.
@@ -37,3 +38,28 @@ export const KOSGEB_GDP_ISGELISTIRME_2026_1: ProgramRules = {
     bonusEntrepreneurFlags: ["kadin", "genc", "engelli", "gazi", "sehit_yakini"],
   },
 };
+
+/** Başvuru Kontrol Formu maddeleri (program_versions.checklist). Ağırlıkların toplamı 100. */
+export const KOSGEB_GDP_ISGELISTIRME_2026_1_CHECKLIST: ChecklistItem[] = [
+  { code: "UYGUNLUK", title: "Uygunluk koşulları", rule: "eligibility_ok", weight: 20, severity: "blocker" },
+  { code: "BUTCE", title: "Bütçe kurallara uygun", rule: "budget_valid", weight: 15, severity: "blocker" },
+  { code: "BOLUMLER", title: "Proje Bilgi Dokümanı bölümleri", rule: "sections_present", weight: 15, severity: "blocker" },
+  { code: "ANKET", title: "Proje anketi tamam", rule: "survey_complete", weight: 10, severity: "warning" },
+  { code: "EKSIK_BILGI", title: "Eksik bilgi kalmadı", rule: "no_missing_info", weight: 10, severity: "warning" },
+  { code: "RAKAMLAR", title: "Rakamlar verilerle uyumlu", rule: "no_unverified_numbers", weight: 10, severity: "warning" },
+  { code: "IDDIALAR", title: "Kanıtsız iddia yok", rule: "no_banned_phrases", weight: 5, severity: "warning" },
+  { code: "UZUNLUK", title: "Bölüm uzunlukları", rule: "word_limits", weight: 5, severity: "warning" },
+  { code: "BELGELER", title: "Ek belgeler hazır", rule: "documents_ready", weight: 10, severity: "warning" },
+];
+
+/** Kullanıcıdan istenen belgeler (MVP spesifikasyonu Bölüm 7). */
+export const KOSGEB_GDP_ISGELISTIRME_2026_1_DOCUMENTS: DocumentDef[] = [
+  { code: "sicil_gazetesi", title: "Ticaret sicil gazetesi ve imza sirküleri" },
+  { code: "vergi_levhasi", title: "Vergi levhası (güncel yıl)" },
+  { code: "isletme_beyani", title: "İşletme beyanı (KOSGEB veri tabanında güncel)" },
+  { code: "kimlik_statu", title: "Girişimci kimliği ve varsa kadın/genç/engelli statü belgesi" },
+  { code: "cv", title: "Ekip üyelerinin CV'leri" },
+  { code: "idr", title: "İşletme Değerlendirme Raporu (sistemde oluşuyorsa)", optional: true },
+  { code: "video", title: "Proje videosu (≤10 dk, ≤100 MB, mp4/avi/mpeg)" },
+  { code: "teklifler", title: "Gider kalemlerine ait teklif/proforma faturalar (varsa)", optional: true },
+];
