@@ -128,7 +128,7 @@ Prompt şablonları repo'da `prompts/<görev>/<versiyon>.md` olarak tutulur; her
 ## 8. Çıktı paketi
 
 - **WORD:** KOSGEB "II. Bölüm Proje Bilgi Dokümanı" başlık sırasıyla, bölüm başına bir başlık; `docx` kütüphanesiyle üretilir.
-- **PDF:** aynı içeriğin PDF'i.
+- **PDF:** WORD ile aynı ayrıştırıcıyı kullanan yazdırma görünümü (`/cikti/yazdir`); PDF tarayıcının "PDF olarak kaydet" seçeneğiyle alınır. Sunucuda PDF üretimi (Türkçe font gömme) pilot geri bildirimine göre eklenecek.
 - **Belge kontrol listesi:** spesifikasyon Bölüm 7, kullanıcının yükleyip yüklemediğine göre işaretli.
 - **e-Devlet alan eşleme rehberi:** form alanı → kopyalanacak metin, alan başına "kopyala" düğmesiyle web sayfası + PDF.
 
