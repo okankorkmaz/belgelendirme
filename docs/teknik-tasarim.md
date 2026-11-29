@@ -132,6 +132,17 @@ Prompt şablonları repo'da `prompts/<görev>/<versiyon>.md` olarak tutulur; her
 - **Belge kontrol listesi:** spesifikasyon Bölüm 7, kullanıcının yükleyip yüklemediğine göre işaretli.
 - **e-Devlet alan eşleme rehberi:** form alanı → kopyalanacak metin, alan başına "kopyala" düğmesiyle web sayfası + PDF.
 
+### 8.1 Video pitch yardımcısı (Adım 7, isteğe bağlı)
+
+- F15 iskeletinden (F1, F2, F5, F10, F11 ile) 5 bölümlü, dakika aralıklı senaryo; ~130 kelime/dk ile 500-1.200 kelime hedefi. Proje Bilgi Dokümanı'na girmez, hazırlık skorunu etkilemez.
+- Dosya kontrolü tarayıcıda yapılır, dosya sunucuya gönderilmez: biçim, boyut ve süre `rules.video` sınırlarıyla (`src/lib/rules/video.ts`) karşılaştırılır. Tarayıcının okuyamadığı biçimlerde (ör. avi) süre "kontrol edin" olarak işaretlenir.
+
+### 8.2 Pilot ölçümü
+
+- `application_events` tablosu: adım görüntüleme (`view`) ve WORD indirme (`export`) olayları; kişisel veri içermez.
+- `npm run pilot:report` (servis rolü anahtarıyla): ortalama/medyan tamamlama süresi (başvuru oluşturma → ilk WORD indirme, hedef ≤ 2 saat), 2 saat içinde tamamlayan sayısı, tamamlanmayan başvuruların son adımı (terk noktası) ve AI bölümlerinin kullanıcıca düzenlenme oranı.
+- "Danışman düzeltmesi olmadan gönderilebilir" ölçütü rapordan çıkmaz; pilot görüşmesinde sorulur.
+
 ## 9. Güvenlik ve KVKK
 
 - Kayıtta açık rıza metni ve aydınlatma metni; `profiles.kvkk_consent_at`.

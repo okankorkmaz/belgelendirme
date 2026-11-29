@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { loadApplication, requireUser } from "@/lib/applications";
 import { validateBudget, type BudgetResult } from "@/lib/rules/budget";
+import { STEP_SLUGS } from "@/lib/steps";
 import { SURVEY_CODES } from "@/lib/survey";
 
 const answerSchema = z.object({
@@ -63,4 +64,17 @@ export async function saveBudget(
     if (error) return { error: "Bütçe kaydedilemedi." };
   }
   return { result };
+}
+
+const stepViewSchema = z.object({
+  applicationId: z.string().uuid(),
+  step: z.string().refine((s) => STEP_SLUGS.includes(s)),
+});
+
+/** Pilot ölçümü için adım görüntülemesini kaydeder. RLS yalnızca kendi başvurusuna yazmaya izin verir. */
+export async function trackStepView(applicationId: string, step: string): Promise<void> {
+  const parsed = stepViewSchema.safeParse({ applicationId, step });
+  if (!parsed.success) return;
+  const { supabase } = await requireUser();
+  await supabase.from("application_events").insert({ application_id: applicationId, step, kind: "view" });
 }

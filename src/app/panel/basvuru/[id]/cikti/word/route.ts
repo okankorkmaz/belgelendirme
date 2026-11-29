@@ -23,6 +23,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
 
   const { supabase } = await requireUser();
   await supabase.from("applications").update({ status: "exported" }).eq("id", id);
+  await supabase.from("application_events").insert({ application_id: id, step: "cikti", kind: "export" });
 
   const base = `${pkg.company.tradeName} - Proje Bilgi Dokumani`;
   return new Response(new Uint8Array(buf), {

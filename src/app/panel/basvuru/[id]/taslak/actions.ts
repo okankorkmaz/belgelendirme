@@ -4,7 +4,7 @@ import { z } from "zod";
 import { loadApplication, requireUser } from "@/lib/applications";
 import { buildSectionContext, type ContextInput } from "@/lib/ai/context";
 import { AiConfigError, generateSection } from "@/lib/ai/generate";
-import { PROGRAM_CONSTANT_NUMBERS, SECTIONS } from "@/lib/ai/prompts";
+import { ALL_SECTIONS, PROGRAM_CONSTANT_NUMBERS } from "@/lib/ai/prompts";
 import { verifyOutput, type Verification } from "@/lib/ai/verify";
 
 export interface SectionState {
@@ -34,7 +34,7 @@ export async function generateSectionAction(
   applicationId: string,
   code: string,
 ): Promise<{ section?: SectionState; error?: string }> {
-  const def = SECTIONS.find((s) => s.code === code);
+  const def = ALL_SECTIONS.find((s) => s.code === code);
   if (!def) return { error: "Bilinmeyen bölüm." };
 
   const input = await loadContextInput(applicationId);
@@ -83,7 +83,7 @@ export async function saveSectionEdit(
   content: string,
 ): Promise<{ section?: SectionState; error?: string }> {
   const parsed = editSchema.safeParse({ code, content });
-  const def = SECTIONS.find((s) => s.code === code);
+  const def = ALL_SECTIONS.find((s) => s.code === code);
   if (!parsed.success || !def) return { error: "Geçersiz bölüm." };
 
   const input = await loadContextInput(applicationId);

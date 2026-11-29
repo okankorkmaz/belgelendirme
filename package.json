@@ -11,7 +11,8 @@
     "db:start": "supabase start",
     "db:reset": "supabase db reset",
     "typecheck": "tsc --noEmit",
-    "seed:generate": "tsx scripts/generate-seed.ts"
+    "seed:generate": "tsx scripts/generate-seed.ts",
+    "pilot:report": "tsx --env-file=.env.local scripts/pilot-report.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.39.0",

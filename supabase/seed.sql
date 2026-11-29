@@ -76,6 +76,16 @@ select p.id, '2026.1', '2026-01-01',
       "gazi",
       "sehit_yakini"
     ]
+  },
+  "video": {
+    "maxDurationSec": 600,
+    "maxSizeBytes": 100000000,
+    "allowedExtensions": [
+      "mp4",
+      "avi",
+      "mpeg",
+      "mpg"
+    ]
   }
 }
 $rules$::jsonb,

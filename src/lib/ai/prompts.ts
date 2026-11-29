@@ -2,7 +2,7 @@
  * Prompt şablonları. Her değişiklikte PROMPT_VERSION artırılır; her üretim kullandığı versiyonu kaydeder.
  * Kaynak: MVP spesifikasyonu Bölüm 6.
  */
-export const PROMPT_VERSION = "2026.11.1";
+export const PROMPT_VERSION = "2026.11.2";
 
 export const SYSTEM_PROMPT = `Sen KOSGEB Girişimci Destek Programı İş Geliştirme Desteği başvurularında deneyimli bir proje danışmanısın. Kurul ve jüri değerlendirme kriterlerine (yenilik, teknik yeterlilik, pazar potansiyeli, ekip, bütçe gerçekçiliği) göre puanlanan dosyalar yazarsın.
 
@@ -83,4 +83,19 @@ export const SECTIONS: SectionDef[] = [
 export const SECTION_CODES = SECTIONS.map((s) => s.code);
 
 /** Program sabitleri: AI metninde geçebilir, doğrulayıcı işaretlemez. */
+/**
+ * Video pitch senaryosu (sihirbaz Adım 7, isteğe bağlı). Proje Bilgi Dokümanı'na girmez ve hazırlık skorunu etkilemez.
+ * Konuşma hızı ~130 kelime/dk alınır; 10 dk sınırı için en fazla 1.200 kelime (yaklaşık 9 dk) hedeflenir.
+ */
+export const VIDEO_SECTION: SectionDef = {
+  code: "video",
+  title: "Video Pitch Senaryosu",
+  questions: ["F15", "F1", "F2", "F5", "F10", "F11"],
+  wordRange: { min: 500, max: 1200 },
+  instruction:
+    "F15'teki 5 maddelik iskeleti esas alarak 10 dakikayı geçmeyen bir tanıtım videosu senaryosu yaz. Her madde için \"### Bölüm adı (Dakika a-b)\" başlığı kullan; dakikaları tam sayı yaz ve toplam 9 dakikayı geçmesin. Her bölümde: konuşma metni (birinci çoğul şahıs, doğal konuşma dili) ve \"**Görüntü:**\" ile başlayan bir satırda ekranda ne gösterileceği. Kapanışta 24 aylık somut çıktıları hatırlat.",
+};
+
+export const ALL_SECTIONS: SectionDef[] = [...SECTIONS, VIDEO_SECTION];
+
 export const PROGRAM_CONSTANT_NUMBERS = [24, 12, 18, 6, 2_250_000, 250_000, 80, 100];
