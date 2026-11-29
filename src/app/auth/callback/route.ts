@@ -2,7 +2,12 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
 export async function GET(request: NextRequest) {
-  const { searchParams, origin } = request.nextUrl;
+  const { searchParams } = request.nextUrl;
+  // nextUrl.origin geliştirme sunucusunda "localhost" döner; oturum çerezi ise kullanıcının açtığı
+  // adrese (ör. 127.0.0.1) yazılır. Farklı adrese yönlendirmek çerezi kaybettirir, bu yüzden Host başlığını kullan.
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  const proto = request.headers.get("x-forwarded-proto") ?? request.nextUrl.protocol.replace(":", "");
+  const origin = host ? `${proto}://${host}` : request.nextUrl.origin;
   const code = searchParams.get("code");
   const nextParam = searchParams.get("next") ?? "/panel";
   const next = nextParam.startsWith("/") ? nextParam : "/panel";
