@@ -2,7 +2,7 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { buildBudgetTable, buildSectionContext, type ContextInput } from "./context";
-import { PROGRAM_CONSTANT_NUMBERS, PROMPT_VERSION, SYSTEM_PROMPT, type SectionDef } from "./prompts";
+import { PROMPT_VERSION, type SectionDef } from "./prompts";
 import { verifyOutput, type Verification } from "./verify";
 import { buildDemoSection, DEMO_PROMPT_VERSION, isDemoMode } from "./demo";
 
@@ -66,7 +66,7 @@ export async function generateSection(
     const res = await client.messages.create({
       model,
       max_tokens: 3000,
-      system: SYSTEM_PROMPT,
+      system: input.program.systemPrompt,
       tools: [OUTPUT_TOOL],
       tool_choice: { type: "tool", name: OUTPUT_TOOL.name },
       messages: [
@@ -87,7 +87,7 @@ export async function generateSection(
     return {
       contentMd: contentMd.trim(),
       verification: verifyOutput(contentMd, context, {
-        allowedNumbers: PROGRAM_CONSTANT_NUMBERS,
+        allowedNumbers: input.program.constantNumbers,
         wordRange: section.wordRange,
       }),
       promptVersion: PROMPT_VERSION,

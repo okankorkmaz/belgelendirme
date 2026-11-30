@@ -76,4 +76,4 @@ Tamamlama süresi, 2 saat içinde bitirenler, terk edilen adımlar ve AI bölüm
 | Giriş bağlantısı açılınca tekrar giriş sayfası | Adresi `http://127.0.0.1:3000` olarak açın |
 | Taslak adımında "AI yapılandırılmamış" | `.env.local` içinde `ANTHROPIC_API_KEY` ve `ANTHROPIC_MODEL` dolu mu bakın, `npm run dev`'i yeniden başlatın |
 | Taslak adımında "Taslak üretilemedi" | API hesabında kredi olmayabilir: Anthropic konsolu → Plans & Billing. Beklerken `AI_MODE=demo` kullanabilirsiniz |
-| "Yayınlanmış program versiyonu bulunamadı" | `npm run db:reset` ile kural setini yükleyin (yalnızca pilot başlamadan önce) |
+| "Yayınlanmış program versiyonu bulunamadı" | `npm run db:update` ile kural setlerini verileri silmeden yükleyin |

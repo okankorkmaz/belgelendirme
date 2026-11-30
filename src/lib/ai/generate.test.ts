@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { KOSGEB_GDP_ISGELISTIRME_2026_1 as rules } from "@/lib/rules/programs/kosgeb-gdp-isgelistirme";
+import { KOSGEB_GDP_ISGELISTIRME as program } from "@/lib/programs/kosgeb";
 import type { ContextInput } from "./context";
 import { SECTIONS } from "./prompts";
 
@@ -24,6 +25,7 @@ const input: ContextInput = {
   answers: { F1: "Hibe asistanı", F2: "Danışman maliyeti 50.000 TL", F11: "Prototip" },
   budget: [{ category: "personel", description: "Geliştirici", amount_try: 900_000 }],
   rules,
+  program,
 };
 const ozet = SECTIONS.find((s) => s.code === "ozet")!;
 const butce = SECTIONS.find((s) => s.code === "butce")!;

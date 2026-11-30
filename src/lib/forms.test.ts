@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { companyProfileSchema, eligibilityFormSchema, formDataToObject, parseNaceList, parseTryAmount } from "./forms";
+import {
+  companyProfileSchema,
+  parseDeclarations,
+  eligibilityFormSchema,
+  formDataToObject,
+  parseNaceList,
+  parseTryAmount,
+} from "./forms";
 import { surveyProgress, SURVEY_QUESTIONS } from "./survey";
 
 describe("parseTryAmount", () => {
@@ -39,11 +46,41 @@ describe("eligibilityFormSchema", () => {
       founderSharePct: 60.5,
       hasTechnogirisimBadge: false,
       entrepreneurFlags: ["kadin"],
+      employeeCount: null,
+      legalForm: null,
     });
   });
 
+  it("TÜBİTAK formu: NACE alanı olmadan şirket türü ve çalışan sayısı okunur", () => {
+    const fd = new FormData();
+    fd.set("tradeName", "Örnek Ar-Ge Ltd. Şti.");
+    fd.set("legalForm", "limited");
+    fd.set("employeeCount", "12");
+    fd.set("programCode", "tubitak-1507");
+    const r = eligibilityFormSchema.parse(formDataToObject(fd, ["entrepreneurFlags"]));
+    expect(r).toMatchObject({ naceCodes: [], legalForm: "limited", employeeCount: 12, programCode: "tubitak-1507" });
+    expect(eligibilityFormSchema.safeParse({ tradeName: "AB", legalForm: "vakif" }).success).toBe(false);
+  });
+
+  it("beyan cevapları evet/hayır olarak okunur, boş bırakılan alınmaz", () => {
+    const fd = new FormData();
+    fd.set("decl_A", "evet");
+    fd.set("decl_B", "hayir");
+    fd.set("decl_X", "evet");
+    const rules = ["A", "B", "C"].map((code) => ({
+      code,
+      title: code,
+      question: code,
+      passWhen: true,
+      failReason: "",
+    }));
+    expect(parseDeclarations(fd, rules)).toEqual({ A: true, B: false });
+  });
+
   it("geçersiz bayrak ve yüzde reddedilir", () => {
-    expect(eligibilityFormSchema.safeParse({ tradeName: "AB", naceCodes: "", founderSharePct: "120" }).success).toBe(false);
+    expect(eligibilityFormSchema.safeParse({ tradeName: "AB", naceCodes: "", founderSharePct: "120" }).success).toBe(
+      false,
+    );
     expect(
       eligibilityFormSchema.safeParse({ tradeName: "AB", naceCodes: "", entrepreneurFlags: ["yok"] }).success,
     ).toBe(false);

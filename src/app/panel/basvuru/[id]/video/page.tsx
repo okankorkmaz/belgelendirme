@@ -1,6 +1,6 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { loadApplication, requireUser } from "@/lib/applications";
-import { VIDEO_SECTION } from "@/lib/ai/prompts";
 import type { Verification } from "@/lib/ai/verify";
 import { DraftEditor } from "../taslak/DraftEditor";
 import type { SectionState } from "../taslak/actions";
@@ -9,6 +9,9 @@ import { VideoFileCheck } from "./VideoFileCheck";
 export default async function VideoPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const ctx = await loadApplication(id);
+  const VIDEO_SECTION = ctx.program.videoSection;
+  const v = ctx.rules.video;
+  if (!VIDEO_SECTION || !v) notFound();
   const { supabase } = await requireUser();
   const [{ data: row }, { data: f15 }] = await Promise.all([
     supabase
@@ -31,7 +34,6 @@ export default async function VideoPage({ params }: { params: Promise<{ id: stri
         },
       }
     : {};
-  const v = ctx.rules.video;
 
   return (
     <div className="flex flex-col gap-8">

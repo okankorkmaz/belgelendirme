@@ -69,7 +69,7 @@ function blockToDocx(b: Block, listInstance: () => number): (Paragraph | Table)[
   }
 }
 
-/** KOSGEB "II. Bölüm Proje Bilgi Dokümanı" başlık sırasıyla WORD dosyası üretir. */
+/** Programın başvuru dokümanını (ör. KOSGEB II. Bölüm, TÜBİTAK 1507 öneri formu) bölüm sırasıyla WORD dosyası olarak üretir. */
 export function buildProposalDocument(pkg: ExportPackage): Document {
   let instance = 0;
   const nextInstance = () => ++instance;
@@ -93,7 +93,7 @@ export function buildProposalDocument(pkg: ExportPackage): Document {
   });
 
   return new Document({
-    creator: "KOSGEB Başvuru Asistanı",
+    creator: "Başvuru Asistanı",
     title: pkg.documentTitle,
     styles: { default: { document: { run: { font: FONT, size: 22 } } } },
     numbering: {

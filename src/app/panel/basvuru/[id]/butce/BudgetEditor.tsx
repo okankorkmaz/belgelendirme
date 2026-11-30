@@ -21,7 +21,9 @@ export function BudgetEditor({
   rules,
   flags,
   initialItems,
+  projectMonths,
 }: {
+  projectMonths: number;
   applicationId: string;
   rules: ProgramRules;
   flags: EntrepreneurFlag[];
@@ -68,8 +70,18 @@ export function BudgetEditor({
   return (
     <div className="flex flex-col gap-6">
       <p className="text-sm text-gray-700">
-        Gider kalemi başına üst limit: <strong>{tl(limit)}</strong>
-        {limit > rules.budget.maxPerCategoryTry && " (girişimci profilinize göre ek limit dahil)"}.
+        {limit !== null && (
+          <>
+            Gider kalemi başına üst limit: <strong>{tl(limit)}</strong>
+            {limit > (rules.budget.maxPerCategoryTry ?? limit) && " (girişimci profilinize göre ek limit dahil)"}.{" "}
+          </>
+        )}
+        {rules.budget.maxTotalTry !== undefined && (
+          <>
+            Proje bütçesi üst limiti: <strong>{tl(rules.budget.maxTotalTry)}</strong>.{" "}
+          </>
+        )}
+        {rules.budget.supportRatePct !== undefined && <>Destek oranı: %{rules.budget.supportRatePct}.</>}
       </p>
 
       <ul className="flex flex-col gap-4">
@@ -89,13 +101,18 @@ export function BudgetEditor({
                     </option>
                   ))}
                 </select>
+                {rules.budget.supportedCategories.find((c) => c.code === item.category)?.hint && (
+                  <span className="text-xs text-gray-600">
+                    {rules.budget.supportedCategories.find((c) => c.code === item.category)?.hint}
+                  </span>
+                )}
               </label>
               <label className="flex flex-col gap-1">
                 <span className="text-sm font-medium">Açıklama</span>
                 <input
                   value={item.description}
                   onChange={(e) => update(item.id, { description: e.target.value })}
-                  placeholder="Örn. 1 yazılım geliştirici, 24 ay"
+                  placeholder={`Örn. 1 yazılım geliştirici, ${projectMonths} ay`}
                   className={input}
                 />
               </label>
@@ -142,16 +159,18 @@ export function BudgetEditor({
           </thead>
           <tbody>
             {result.categories.map((c) => (
-              <tr key={c.category} className={`border-b ${c.totalTry > c.limitTry ? "text-red-700" : ""}`}>
+              <tr key={c.category} className={`border-b ${c.limitTry !== null && c.totalTry > c.limitTry ? "text-red-700" : ""}`}>
                 <td className="py-2">{c.label}</td>
                 <td className="py-2 text-right">{tl(c.totalTry)}</td>
-                <td className="py-2 text-right">{tl(c.limitTry)}</td>
+                <td className="py-2 text-right">{c.limitTry === null ? "–" : tl(c.limitTry)}</td>
               </tr>
             ))}
             <tr className="font-semibold">
               <td className="py-2">Toplam</td>
               <td className="py-2 text-right">{tl(result.totalTry)}</td>
-              <td />
+              <td className="py-2 text-right">
+                {rules.budget.maxTotalTry === undefined ? "" : tl(rules.budget.maxTotalTry)}
+              </td>
             </tr>
           </tbody>
         </table>

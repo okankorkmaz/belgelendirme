@@ -42,15 +42,15 @@ export default async function CiktiPage({ params }: { params: Promise<{ id: stri
           </Link>
         </div>
         <p className="text-xs text-gray-500">
-          Dosya &quot;II. Bölüm Proje Bilgi Dokümanı&quot; başlık sırasındadır. Göndermeden önce her bölümü okuyup
-          doğrulayın; başvuruyu e-Devlet&apos;te siz gönderirsiniz.
+          Dosya &quot;{pkg.documentTitle}&quot; başlık sırasındadır. Göndermeden önce her bölümü okuyup doğrulayın;
+          başvuruyu {ctx.program.export.applyChannel} üzerinden siz gönderirsiniz.
         </p>
       </section>
 
       <section>
-        <h3 className="font-semibold">e-Devlet alan eşleme rehberi</h3>
+        <h3 className="font-semibold">{ctx.program.export.applyChannel} alan eşleme rehberi</h3>
         <p className="mt-1 text-sm text-gray-700">
-          KOSGEB e-hizmetler formunda ilgili alanı açın, buradaki metni kopyalayıp yapıştırın.
+          {ctx.program.export.formTarget} içinde ilgili alanı açın, buradaki metni kopyalayıp yapıştırın.
         </p>
         {targets.map((t) => (
           <div key={t} className="mt-4">

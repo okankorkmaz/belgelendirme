@@ -4,7 +4,7 @@ import { z } from "zod";
 import { loadApplication, requireUser } from "@/lib/applications";
 import { buildSectionContext, type ContextInput } from "@/lib/ai/context";
 import { AiConfigError, generateSection } from "@/lib/ai/generate";
-import { ALL_SECTIONS, PROGRAM_CONSTANT_NUMBERS } from "@/lib/ai/prompts";
+import { allSections } from "@/lib/programs";
 import { verifyOutput, type Verification } from "@/lib/ai/verify";
 
 export interface SectionState {
@@ -27,6 +27,7 @@ async function loadContextInput(applicationId: string): Promise<ContextInput> {
     answers: Object.fromEntries((answers ?? []).map((a) => [a.question_code, a.answer])),
     budget: (budget ?? []).map((b) => ({ ...b, amount_try: Number(b.amount_try) })),
     rules: ctx.rules,
+    program: ctx.program,
   };
 }
 
@@ -34,10 +35,10 @@ export async function generateSectionAction(
   applicationId: string,
   code: string,
 ): Promise<{ section?: SectionState; error?: string }> {
-  const def = ALL_SECTIONS.find((s) => s.code === code);
+  const input = await loadContextInput(applicationId);
+  const def = allSections(input.program).find((s) => s.code === code);
   if (!def) return { error: "Bilinmeyen bölüm." };
 
-  const input = await loadContextInput(applicationId);
   let generated;
   try {
     generated = await generateSection(def, input, applicationId);
@@ -83,12 +84,13 @@ export async function saveSectionEdit(
   content: string,
 ): Promise<{ section?: SectionState; error?: string }> {
   const parsed = editSchema.safeParse({ code, content });
-  const def = ALL_SECTIONS.find((s) => s.code === code);
-  if (!parsed.success || !def) return { error: "Geçersiz bölüm." };
-
+  if (!parsed.success) return { error: "Geçersiz bölüm." };
   const input = await loadContextInput(applicationId);
+  const def = allSections(input.program).find((s) => s.code === code);
+  if (!def) return { error: "Geçersiz bölüm." };
+
   const checks = verifyOutput(parsed.data.content, buildSectionContext(def, input), {
-    allowedNumbers: PROGRAM_CONSTANT_NUMBERS,
+    allowedNumbers: input.program.constantNumbers,
     wordRange: def.deterministic ? undefined : def.wordRange,
   });
 
