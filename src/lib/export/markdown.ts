@@ -1,6 +1,6 @@
 /**
  * Taslak bölümlerinde kullanılan küçük Markdown alt kümesini blok listesine çevirir.
- * Desteklenen: başlık (#..###), paragraf, madde işareti (-, *), numaralı liste, tablo, **kalın**.
+ * Desteklenen: başlık (#..###), paragraf, alıntı (>), madde işareti (-, *), numaralı liste, tablo, **kalın**.
  * WORD ve yazdırma görünümü aynı blokları kullanır; böylece iki çıktı birbirinden ayrışmaz.
  */
 
@@ -12,6 +12,7 @@ export interface Run {
 export type Block =
   | { type: "heading"; level: 1 | 2 | 3; runs: Run[] }
   | { type: "paragraph"; runs: Run[] }
+  | { type: "quote"; runs: Run[] }
   | { type: "list"; ordered: boolean; items: Run[][] }
   | { type: "table"; header: Run[][]; rows: Run[][][] };
 
@@ -39,6 +40,7 @@ const splitRow = (line: string) =>
 const isSeparator = (line: string) => /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(line);
 const bullet = /^\s*[-*]\s+(.*)$/;
 const numbered = /^\s*\d+[.)]\s+(.*)$/;
+const quote = /^\s*>\s?(.*)$/;
 
 export function parseMarkdown(md: string): Block[] {
   const lines = md.replace(/\r\n/g, "\n").split("\n");
@@ -80,6 +82,19 @@ export function parseMarkdown(md: string): Block[] {
       continue;
     }
 
+    if (quote.test(line)) {
+      flush();
+      const parts: string[] = [];
+      while (i < lines.length && quote.test(lines[i])) {
+        const t = quote.exec(lines[i])![1].trim();
+        if (t) parts.push(t);
+        i++;
+      }
+      i--;
+      blocks.push({ type: "quote", runs: parseInline(parts.join(" ")) });
+      continue;
+    }
+
     const b = bullet.exec(line);
     const n = b ? null : numbered.exec(line);
     if (b || n) {
@@ -110,6 +125,7 @@ export function toPlainText(md: string): string {
       switch (b.type) {
         case "heading":
         case "paragraph":
+        case "quote":
           return runsText(b.runs);
         case "list":
           return b.items.map((it, k) => `${b.ordered ? `${k + 1}.` : "•"} ${runsText(it)}`).join("\n");

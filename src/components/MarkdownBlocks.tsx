@@ -22,6 +22,12 @@ export function MarkdownBlocks({ markdown }: { markdown: string }) {
                 <Runs runs={b.runs} />
               </p>
             );
+          case "quote":
+            return (
+              <blockquote key={i} className="border-l-4 border-gray-300 pl-3 italic text-gray-600">
+                <Runs runs={b.runs} />
+              </blockquote>
+            );
           case "list": {
             const Tag = b.ordered ? "ol" : "ul";
             return (

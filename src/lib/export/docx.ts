@@ -29,6 +29,15 @@ function blockToDocx(b: Block, listInstance: () => number): (Paragraph | Table)[
       return [new Paragraph({ heading: HEADINGS[b.level], children: runs(b.runs) })];
     case "paragraph":
       return [new Paragraph({ children: runs(b.runs), spacing: { after: 120 } })];
+    case "quote":
+      return [
+        new Paragraph({
+          children: b.runs.map((r) => new TextRun({ text: r.text, bold: r.bold, italics: true, color: "555555" })),
+          indent: { left: 360 },
+          border: { left: { style: BorderStyle.SINGLE, size: 12, color: "BBBBBB", space: 8 } },
+          spacing: { after: 120 },
+        }),
+      ];
     case "list": {
       const instance = listInstance();
       return b.items.map(

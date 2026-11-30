@@ -41,6 +41,15 @@ describe("parseMarkdown", () => {
     expect(table.rows[1].map((c) => c[0].text)).toEqual(["Biz", ""]);
   });
 
+  it("> ile başlayan satırları işaretsiz alıntı bloğu yapar", () => {
+    const blocks = parseMarkdown("> **Deneme modu:** birinci\n> ikinci\n\nNormal paragraf");
+    expect(blocks).toEqual([
+      { type: "quote", runs: [{ text: "Deneme modu:", bold: true }, { text: " birinci ikinci" }] },
+      { type: "paragraph", runs: [{ text: "Normal paragraf" }] },
+    ]);
+    expect(toPlainText("> not")).toBe("not");
+  });
+
   it("ayırıcı satırı olmayan | ile başlayan satırı paragraf sayar", () => {
     expect(parseMarkdown("| sadece metin")[0].type).toBe("paragraph");
   });
