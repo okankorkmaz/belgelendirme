@@ -44,6 +44,11 @@ describe("buildBudgetTable", () => {
     expect(t).toContain("| Personel | 1.500.000 TL |");
     expect(t).toContain("| **Genel toplam** | **1.650.000 TL** |");
   });
+  it("tablodaki toplamlar bütçe bölümünün bağlamına göre doğrulanmış sayılır", () => {
+    const butce = SECTIONS.find((s) => s.deterministic)!;
+    const ctx = buildSectionContext(butce, input);
+    expect(verifyOutput(buildBudgetTable(input), ctx).unverifiedNumbers).toEqual([]);
+  });
   it("bütçe yoksa eksik bilgi etiketi", () => {
     expect(buildBudgetTable({ ...input, budget: [] })).toContain("[EKSİK BİLGİ");
   });

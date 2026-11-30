@@ -40,9 +40,22 @@ export function buildSectionContext(section: SectionDef, input: ContextInput): s
       const label = input.rules.budget.supportedCategories.find((c) => c.code === b.category)?.label ?? b.category;
       lines.push(`- ${label}: ${b.description || "açıklama yok"} — ${tl(b.amount_try)}`);
     }
+    // Toplamlar kalemlerden hesaplanır; bütçe tablosu bunları içerdiği için doğrulayıcı da kaynak olarak görmeli.
+    if (input.budget.length > 0) {
+      const { totals, grand } = budgetTotals(input);
+      for (const t of totals) lines.push(`${t.label} toplamı: ${tl(t.sum)}`);
+      lines.push(`Genel toplam: ${tl(grand)}`);
+    }
   }
 
   return lines.join("\n").trim();
+}
+
+function budgetTotals(input: ContextInput) {
+  const totals = input.rules.budget.supportedCategories
+    .map((c) => ({ label: c.label, sum: input.budget.filter((b) => b.category === c.code).reduce((s, b) => s + b.amount_try, 0) }))
+    .filter((t) => t.sum > 0);
+  return { totals, grand: totals.reduce((s, t) => s + t.sum, 0) };
 }
 
 /** Bütçe bölümü AI'sız, doğrudan kalemlerden üretilir. */
@@ -53,10 +66,7 @@ export function buildBudgetTable(input: ContextInput): string {
     const label = cats.find((c) => c.code === b.category)?.label ?? b.category;
     return `| ${label} | ${b.description.replace(/\|/g, "/") || "-"} | ${tl(b.amount_try)} |`;
   });
-  const totals = cats
-    .map((c) => ({ label: c.label, sum: input.budget.filter((b) => b.category === c.code).reduce((s, b) => s + b.amount_try, 0) }))
-    .filter((t) => t.sum > 0);
-  const grand = totals.reduce((s, t) => s + t.sum, 0);
+  const { totals, grand } = budgetTotals(input);
   return [
     "| Gider türü | Açıklama | Tutar |",
     "| --- | --- | --- |",
