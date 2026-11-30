@@ -9,7 +9,7 @@ const dq = (tag: string) => `$${tag}$`;
 
 const block = (p: SeedProgram) => `insert into public.programs (code, name)
 values ('${p.code}', '${p.name}')
-on conflict (code) do nothing;
+on conflict (code) do update set name = excluded.name;
 
 insert into public.program_versions (program_id, version, valid_from, source_url, rules, checklist, published_at)
 select p.id, '${p.version}', '${p.validFrom}',
@@ -28,6 +28,8 @@ on conflict (program_id, version) do update set rules = excluded.rules, checklis
 
 const sql = `-- Bu dosya scripts/generate-seed.ts ile üretilir; elle düzenlemeyin.
 -- src/lib/rules/seed.test.ts TypeScript kural setleriyle farkı yakalar.
+-- Windows'ta dosya başka kodlamayla okunursa Türkçe karakterler bozulmasın diye:
+set client_encoding = 'UTF8';
 
 ${SEED_PROGRAMS.map(block).join("\n")}`;
 
