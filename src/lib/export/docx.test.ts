@@ -29,3 +29,16 @@ describe("buildProposalDocx", () => {
     expect(xml).toContain("[EKSİK BİLGİ: bu bölüm henüz yazılmadı]");
   });
 });
+
+describe("buildProposalDocx alıntı", () => {
+  it("alıntıyı > işareti olmadan girintili paragraf olarak yazar", async () => {
+    const buf = await buildProposalDocx({
+      ...pkg,
+      sections: [{ code: "ozet", title: "Proje Özeti", contentMd: "> **Deneme modu:** açıklama" }],
+    });
+    const xml = await (await JSZip.loadAsync(buf)).file("word/document.xml")!.async("string");
+    expect(xml).toContain("Deneme modu:");
+    expect(xml).not.toContain("&gt;");
+    expect(xml).toContain("<w:ind");
+  });
+});

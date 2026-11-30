@@ -51,3 +51,13 @@ describe("toPlainText", () => {
     expect(toPlainText("**Kalın** metin\n\n- a\n- b\n\n| x | y |\n|---|---|\n| 1 | 2 |")).toBe("Kalın metin\n\n• a\n• b\n\nx\ty\n1\t2");
   });
 });
+
+describe("alıntı", () => {
+  it("> satırlarını işaretsiz alıntı bloğuna çevirir", () => {
+    expect(parseMarkdown("> **Deneme modu:** not\n> devam\n\nMetin")).toEqual([
+      { type: "quote", runs: [{ text: "Deneme modu:", bold: true }, { text: " not devam" }] },
+      { type: "paragraph", runs: [{ text: "Metin" }] },
+    ]);
+    expect(toPlainText("> not")).toBe("not");
+  });
+});
