@@ -1,8 +1,10 @@
 # belgelendirme
 
-KOBİ'lerin KOSGEB hibe başvurularını hazırlamasına yardım eden Türkçe AI başvuru asistanı.
+KOBİ'lerin KOSGEB ve TÜBİTAK destek başvurularını hazırlamasına yardım eden Türkçe AI başvuru asistanı.
 
 İlk sürüm (MVP) KOSGEB Girişimci Destek Programı, İş Geliştirme Desteği'ne odaklanır: kullanıcı bilgileri sihirbazla elle girer, sistem uygunluk kontrolü, bütçe doğrulaması, bölüm bölüm AI taslağı, hazırlık skoru ve WORD/PDF çıktı paketi üretir. Son başvuru kullanıcı tarafından e-Devlet üzerinden yapılır.
+
+İkinci program TÜBİTAK 1507 KOBİ Ar-Ge Başlangıç Destek Programı'dır (2026-2 çağrısı kuralları): sermaye şirketi ve KOBİ kontrolü, beyan soruları, 3.500.000 TL toplam bütçe limiti ve %75 destek hesabı, hakem kriterlerine göre 15 soruluk anket ve PRODİS öneri formu bölümleri. Program tanımları `src/lib/programs/`, sayısal kurallar `src/lib/rules/programs/` altındadır; yeni program eklemek için ikisine birer dosya ve `SEED_PROGRAMS` kaydı yeterlidir.
 
 ## Yerel geliştirme
 
@@ -22,6 +24,7 @@ Giriş e-posta bağlantısıyla yapılır. Yerelde gönderilen e-postalar Supaba
 | Komut | Ne yapar |
 | --- | --- |
 | `npm run db:reset` | Yerel veritabanını sıfırlar ve migration'ları yeniden uygular |
+| `npm run db:update` | Verileri silmeden yeni migration'ları ve program kural setlerini (seed.sql) yükler |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript kontrolü |
 | `npm test` | Vitest birim testleri |

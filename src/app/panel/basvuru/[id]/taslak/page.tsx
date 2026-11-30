@@ -1,13 +1,11 @@
 import { loadApplication, requireUser } from "@/lib/applications";
-import { SECTIONS } from "@/lib/ai/prompts";
 import type { Verification } from "@/lib/ai/verify";
-import { SURVEY_CODES } from "@/lib/survey";
 import type { SectionState } from "./actions";
 import { DraftEditor } from "./DraftEditor";
 
 export default async function TaslakPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  await loadApplication(id);
+  const { program } = await loadApplication(id);
   const { supabase } = await requireUser();
   const [{ data: rows }, { data: answers }] = await Promise.all([
     supabase
@@ -18,7 +16,7 @@ export default async function TaslakPage({ params }: { params: Promise<{ id: str
   ]);
 
   const answered = new Set((answers ?? []).filter((a) => a.answer.trim()).map((a) => a.question_code));
-  const missingQuestions = SURVEY_CODES.filter((c) => !answered.has(c));
+  const missingQuestions = program.survey.map((q) => q.code).filter((c) => !answered.has(c));
 
   const initial: Record<string, SectionState> = Object.fromEntries(
     (rows ?? []).map((r) => [
@@ -49,7 +47,7 @@ export default async function TaslakPage({ params }: { params: Promise<{ id: str
       )}
       <DraftEditor
         applicationId={id}
-        sections={SECTIONS.map((s) => ({ code: s.code, title: s.title, wordRange: s.deterministic ? null : s.wordRange }))}
+        sections={program.sections.map((s) => ({ code: s.code, title: s.title, wordRange: s.deterministic ? null : s.wordRange }))}
         initial={initial}
       />
     </div>

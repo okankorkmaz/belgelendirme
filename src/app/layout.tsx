@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "KOSGEB Başvuru Asistanı",
-  description: "KOSGEB hibe başvurusu için yapay zekâ destekli taslak hazırlama asistanı",
+  title: "Hibe Başvuru Asistanı",
+  description: "KOSGEB ve TÜBİTAK destek başvuruları için yapay zekâ destekli taslak hazırlama asistanı",
 };
 
 export default function RootLayout({

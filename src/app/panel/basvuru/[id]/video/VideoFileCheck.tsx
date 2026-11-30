@@ -34,7 +34,7 @@ const TONE: Record<CheckResult["status"], string> = {
 };
 const LABEL: Record<CheckResult["status"], string> = { GECTI: "Uygun", GECMEDI: "Uygun değil", BELIRSIZ: "Kontrol edin" };
 
-export function VideoFileCheck({ rules }: { rules: ProgramRules["video"] }) {
+export function VideoFileCheck({ rules }: { rules: NonNullable<ProgramRules["video"]> }) {
   const [results, setResults] = useState<CheckResult[] | null>(null);
   const [busy, setBusy] = useState(false);
 

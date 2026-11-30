@@ -76,7 +76,7 @@ export default async function KontrolPage({ params }: { params: Promise<{ id: st
 
       <section>
         <h3 className="font-semibold">Ek belgeler</h3>
-        <p className="mt-1 text-sm text-gray-700">Hazır olanları işaretleyin. Belgeleri e-Devlet&apos;te başvuruya siz yükleyeceksiniz.</p>
+        <p className="mt-1 text-sm text-gray-700">Hazır olanları işaretleyin. Belgeleri {ctx.program.export.applyChannel} üzerinden başvuruya siz yükleyeceksiniz.</p>
         <div className="mt-3">
           <DocumentChecklist applicationId={id} documents={ctx.checklist.documents} done={ctx.application.documents} />
         </div>

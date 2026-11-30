@@ -1,4 +1,4 @@
-import { SURVEY_QUESTIONS } from "@/lib/survey";
+import type { ProgramDefinition } from "@/lib/programs/types";
 import type { ProgramRules } from "@/lib/rules/types";
 import type { SectionDef } from "./prompts";
 
@@ -7,6 +7,7 @@ export interface ContextInput {
   answers: Record<string, string>;
   budget: { category: string; description: string; amount_try: number }[];
   rules: ProgramRules;
+  program: ProgramDefinition;
 }
 
 const tl = (n: number) => `${n.toLocaleString("tr-TR")} TL`;
@@ -26,7 +27,7 @@ export function buildSectionContext(section: SectionDef, input: ContextInput): s
 
   lines.push("## Anket cevapları");
   for (const code of section.questions) {
-    const q = SURVEY_QUESTIONS.find((x) => x.code === code);
+    const q = input.program.survey.find((x) => x.code === code);
     const a = (input.answers[code] ?? "").trim();
     lines.push(`### ${code}. ${q?.text ?? code}`);
     lines.push(a || "(cevaplanmadı)");
@@ -45,6 +46,7 @@ export function buildSectionContext(section: SectionDef, input: ContextInput): s
       const { totals, grand } = budgetTotals(input);
       for (const t of totals) lines.push(`${t.label} toplamı: ${tl(t.sum)}`);
       lines.push(`Genel toplam: ${tl(grand)}`);
+      for (const l of supportLines(input, grand)) lines.push(l.replace(/\*\*/g, ""));
     }
   }
 
@@ -56,6 +58,14 @@ function budgetTotals(input: ContextInput) {
     .map((c) => ({ label: c.label, sum: input.budget.filter((b) => b.category === c.code).reduce((s, b) => s + b.amount_try, 0) }))
     .filter((t) => t.sum > 0);
   return { totals, grand: totals.reduce((s, t) => s + t.sum, 0) };
+}
+
+/** Destek oranı tanımlıysa talep edilen destek ve firma katkısı (ör. 1507: %75). */
+function supportLines(input: ContextInput, grand: number): string[] {
+  const rate = input.rules.budget.supportRatePct;
+  if (rate === undefined || grand <= 0) return [];
+  const support = Math.round((grand * rate) / 100);
+  return [`Talep edilen destek (%${rate}): ${tl(support)}`, `Firma katkısı (%${100 - rate}): ${tl(grand - support)}`];
 }
 
 /** Bütçe bölümü AI'sız, doğrudan kalemlerden üretilir. */
@@ -76,5 +86,9 @@ export function buildBudgetTable(input: ContextInput): string {
     "| --- | --- |",
     ...totals.map((t) => `| ${t.label} | ${tl(t.sum)} |`),
     `| **Genel toplam** | **${tl(grand)}** |`,
+    ...supportLines(input, grand).map((l) => {
+      const [k, v] = l.split(": ");
+      return `| ${k} | ${v} |`;
+    }),
   ].join("\n");
 }

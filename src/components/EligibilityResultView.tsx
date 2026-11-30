@@ -12,7 +12,7 @@ const OVERALL = {
   EKSIK_BILGI: { text: "Bazı bilgiler eksik; tamamlayınca sonuç netleşecek.", className: "border-amber-300 bg-amber-50" },
 } as const;
 
-export function EligibilityResultView({ result }: { result: EligibilityResult }) {
+export function EligibilityResultView({ result, agency }: { result: EligibilityResult; agency: string }) {
   const overall = OVERALL[result.overall];
   return (
     <section className={`rounded-lg border p-4 ${overall.className}`}>
@@ -31,7 +31,7 @@ export function EligibilityResultView({ result }: { result: EligibilityResult })
         })}
       </ul>
       <p className="mt-3 text-xs text-gray-600">
-        Bu bir ön kontroldür; kesin uygunluk kararını KOSGEB verir.
+        Bu bir ön kontroldür; kesin uygunluk kararını {agency} verir.
       </p>
     </section>
   );

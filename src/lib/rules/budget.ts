@@ -20,7 +20,8 @@ export interface CategoryTotal {
   category: BudgetCategory;
   label: string;
   totalTry: number;
-  limitTry: number;
+  /** Kategori başına limit yoksa null. */
+  limitTry: number | null;
 }
 
 export interface BudgetResult {
@@ -39,11 +40,16 @@ function containsKeyword(text: string, keyword: string): boolean {
   return new RegExp(`(^|[^\\p{L}])${k}`, "u").test(t);
 }
 
-export function categoryLimit(rules: ProgramRules, flags: EntrepreneurFlag[] = []): number {
+/** Kategori başına üst limit; program kategori limiti koymuyorsa null. */
+export function categoryLimit(rules: ProgramRules, flags: EntrepreneurFlag[] = []): number | null {
   const b = rules.budget;
-  const bonus = flags.some((f) => b.bonusEntrepreneurFlags.includes(f)) ? b.bonusPerCategoryTry : 0;
+  if (b.maxPerCategoryTry === undefined) return null;
+  const eligible = b.bonusEntrepreneurFlags ?? [];
+  const bonus = flags.some((f) => eligible.includes(f)) ? (b.bonusPerCategoryTry ?? 0) : 0;
   return b.maxPerCategoryTry + bonus;
 }
+
+const DEFAULT_UNSUPPORTED_SUMMARY = "kira, tadilat, taşıt ve gayrimenkul";
 
 export function validateBudget(
   items: BudgetItemInput[],
@@ -83,7 +89,7 @@ export function validateBudget(
         code: "DESTEKLENMEYEN_KALEM",
         severity: "warning",
         itemIds: [item.id],
-        message: `"${item.description}" ${hit.label.toLocaleLowerCase("tr-TR")} gideri gibi görünüyor; kira, tadilat, taşıt ve gayrimenkul giderleri desteklenmez. Kalem bunlardan biriyse çıkarın.`,
+        message: `"${item.description}" ${hit.label.toLocaleLowerCase("tr-TR")} gideri gibi görünüyor; ${b.unsupportedSummary ?? DEFAULT_UNSUPPORTED_SUMMARY} giderleri desteklenmez. Kalem bunlardan biriyse çıkarın.`,
       });
     }
 
@@ -95,7 +101,7 @@ export function validateBudget(
     .map((c) => ({ category: c.code, label: c.label, totalTry: totals.get(c.code)!, limitTry: limit }));
 
   for (const c of categories) {
-    if (c.totalTry > c.limitTry) {
+    if (c.limitTry !== null && c.totalTry > c.limitTry) {
       issues.push({
         code: "LIMIT_ASIMI",
         severity: "blocker",
@@ -106,5 +112,13 @@ export function validateBudget(
   }
 
   const totalTry = categories.reduce((s, c) => s + c.totalTry, 0);
+  if (b.maxTotalTry !== undefined && totalTry > b.maxTotalTry) {
+    issues.push({
+      code: "LIMIT_ASIMI",
+      severity: "blocker",
+      itemIds: items.map((i) => i.id),
+      message: `Proje bütçesi toplamı ${tl(totalTry)}; üst limit ${tl(b.maxTotalTry)}. ${tl(totalTry - b.maxTotalTry)} azaltın.`,
+    });
+  }
   return { ok: !issues.some((i) => i.severity === "blocker"), totalTry, categories, issues };
 }

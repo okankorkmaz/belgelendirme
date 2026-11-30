@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { SURVEY_QUESTIONS, surveyProgress } from "@/lib/survey";
+import { surveyProgress, type SurveyQuestion } from "@/lib/survey";
 import { saveAnswer } from "../actions";
 
 type SaveState = "idle" | "saving" | "saved" | "error";
@@ -10,9 +10,11 @@ const DEBOUNCE_MS = 800;
 export function SurveyForm({
   applicationId,
   initialAnswers,
+  questions,
 }: {
   applicationId: string;
   initialAnswers: Record<string, string>;
+  questions: SurveyQuestion[];
 }) {
   const [answers, setAnswers] = useState<Record<string, string>>(initialAnswers);
   const [status, setStatus] = useState<Record<string, SaveState>>({});
@@ -34,7 +36,7 @@ export function SurveyForm({
     }, DEBOUNCE_MS);
   }
 
-  const { answered, total } = surveyProgress(answers);
+  const { answered, total } = surveyProgress(answers, questions);
 
   return (
     <div className="flex flex-col gap-6">
@@ -49,7 +51,7 @@ export function SurveyForm({
         </div>
       </div>
 
-      {SURVEY_QUESTIONS.map((q) => {
+      {questions.map((q) => {
         const value = answers[q.code] ?? "";
         const len = value.trim().length;
         const st = status[q.code] ?? "idle";

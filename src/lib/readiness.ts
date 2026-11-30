@@ -1,10 +1,8 @@
 import "server-only";
 import { requireUser, type ApplicationContext } from "@/lib/applications";
-import { SECTIONS } from "@/lib/ai/prompts";
 import type { Verification } from "@/lib/ai/verify";
 import { computeCompliance, type ComplianceResult } from "@/lib/compliance";
 import { validateBudget } from "@/lib/rules/budget";
-import { SURVEY_CODES } from "@/lib/survey";
 
 export interface ApplicationData {
   answers: Record<string, string>;
@@ -41,8 +39,8 @@ export async function computeReadiness(ctx: ApplicationContext, data: Applicatio
     answeredCodes: Object.entries(data.answers)
       .filter(([, a]) => a.trim())
       .map(([c]) => c),
-    surveyCodes: SURVEY_CODES,
-    expectedSections: SECTIONS.map((s) => ({ code: s.code, title: s.title })),
+    surveyCodes: ctx.program.survey.map((q) => q.code),
+    expectedSections: ctx.program.sections.map((s) => ({ code: s.code, title: s.title })),
     sections: data.sections,
     budget: validateBudget(data.budgetItems, ctx.rules, ctx.company.entrepreneur_flags),
     budgetItemCount: data.budgetItems.length,

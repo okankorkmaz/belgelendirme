@@ -1,4 +1,3 @@
-import { SURVEY_QUESTIONS } from "@/lib/survey";
 import type { ContextInput } from "./context";
 import type { SectionDef } from "./prompts";
 
@@ -17,7 +16,7 @@ export function buildDemoSection(section: SectionDef, input: ContextInput): stri
     "",
   ];
   for (const code of section.questions) {
-    const q = SURVEY_QUESTIONS.find((x) => x.code === code);
+    const q = input.program.survey.find((x) => x.code === code);
     const a = (input.answers[code] ?? "").trim();
     lines.push(`**${q?.text ?? code}**`, "", a || `[EKSİK BİLGİ: ${code} cevaplanmadı]`, "");
   }

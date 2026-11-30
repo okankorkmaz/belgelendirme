@@ -4,7 +4,8 @@ import { BudgetEditor, type EditorItem } from "./BudgetEditor";
 
 export default async function ButcePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { rules, company } = await loadApplication(id);
+  const { rules, company, program } = await loadApplication(id);
+  const unsupported = rules.budget.unsupportedSummary ?? "kira, tadilat, taşıt ve gayrimenkul";
   const { supabase } = await requireUser();
   const { data } = await supabase
     .from("budget_items")
@@ -24,10 +25,11 @@ export default async function ButcePage({ params }: { params: Promise<{ id: stri
       <div>
         <h2 className="text-lg font-semibold">Bütçe sihirbazı</h2>
         <p className="mt-1 text-gray-700">
-          24 aylık proje için gider kalemlerini girin. Kira, tadilat, taşıt ve gayrimenkul giderleri desteklenmez.
+          En fazla {program.projectMonths} aylık proje için gider kalemlerini girin. Şu giderler desteklenmez:{" "}
+          {unsupported}.
         </p>
       </div>
-      <BudgetEditor applicationId={id} rules={rules} flags={company.entrepreneur_flags} initialItems={items} />
+      <BudgetEditor projectMonths={program.projectMonths} applicationId={id} rules={rules} flags={company.entrepreneur_flags} initialItems={items} />
       <div>
         <Link href={`/panel/basvuru/${id}/taslak`} className="text-blue-700">
           AI taslağa geç →

@@ -6,7 +6,7 @@ import { useEffect } from "react";
 import { trackStepView } from "@/app/panel/basvuru/[id]/actions";
 import { STEPS, stepFromPath } from "@/lib/steps";
 
-export function StepNav({ applicationId }: { applicationId: string }) {
+export function StepNav({ applicationId, hideSlugs = [] }: { applicationId: string; hideSlugs?: string[] }) {
   const pathname = usePathname();
   const base = `/panel/basvuru/${applicationId}`;
   const current = stepFromPath(pathname, applicationId);
@@ -19,7 +19,7 @@ export function StepNav({ applicationId }: { applicationId: string }) {
   return (
     <nav aria-label="Başvuru adımları" className="overflow-x-auto print:hidden">
       <ol className="flex min-w-max gap-2">
-        {STEPS.map((s) => {
+        {STEPS.filter((s) => !hideSlugs.includes(s.slug)).map((s) => {
           const href = s.slug ? `${base}/${s.slug}` : base;
           const active = current === s.slug;
           return (

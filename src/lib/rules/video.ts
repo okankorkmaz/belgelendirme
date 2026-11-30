@@ -11,7 +11,7 @@ const mb = (b: number) => `${(b / 1_000_000).toLocaleString("tr-TR", { maximumFr
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
 
 /** Video dosyasını yükleme şartlarına göre denetler. Dosya sunucuya gönderilmez. */
-export function checkVideoFile(file: VideoFileInfo, rules: ProgramRules["video"]): CheckResult[] {
+export function checkVideoFile(file: VideoFileInfo, rules: NonNullable<ProgramRules["video"]>): CheckResult[] {
   const ext = file.name.toLowerCase().split(".").pop() ?? "";
   const hasExt = file.name.includes(".");
   const results: CheckResult[] = [

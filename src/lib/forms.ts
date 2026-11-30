@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { EntrepreneurFlag } from "@/lib/rules/types";
+import type { DeclarationRule, EntrepreneurFlag } from "@/lib/rules/types";
 
 export const ENTREPRENEUR_FLAG_OPTIONS: { value: EntrepreneurFlag; label: string }[] = [
   { value: "kadin", label: "Kadın girişimci" },
@@ -41,11 +41,17 @@ const optionalDate = z.preprocess(
 /** Adım 0: uygunluk ön kontrolü. */
 export const eligibilityFormSchema = z.object({
   tradeName: z.string().trim().min(2, "Ticaret unvanını girin."),
-  naceCodes: z.string().transform(parseNaceList),
+  naceCodes: z.string().default("").transform(parseNaceList),
   foundedOn: optionalDate,
   founderSharePct: optionalNumber(0, 100),
   hasTechnogirisimBadge: z.preprocess((v) => v === "on" || v === true, z.boolean()),
   entrepreneurFlags: z.array(z.enum(["kadin", "genc", "engelli", "gazi", "sehit_yakini"])).default([]),
+  employeeCount: optionalNumber(0, 100000),
+  legalForm: z.preprocess(
+    (v) => (v === "" || v === undefined ? null : v),
+    z.enum(["sahis", "limited", "anonim", "kooperatif", "diger"]).nullable(),
+  ),
+  programCode: z.string().optional(),
 });
 
 /** Adım 1: şirket profili. */
@@ -57,8 +63,18 @@ export const companyProfileSchema = eligibilityFormSchema.extend({
       .regex(/^\d{10,11}$/, "Vergi numarası 10, TC kimlik numarası 11 haneli olmalı.")
       .nullable(),
   ),
-  employeeCount: optionalNumber(0, 100000),
 });
+
+/** Beyan sorularının cevapları: `decl_<KOD>` alanı "evet" / "hayir"; boş bırakılan alınmaz. */
+export function parseDeclarations(formData: FormData, rules: DeclarationRule[] = []): Record<string, boolean> {
+  const out: Record<string, boolean> = {};
+  for (const d of rules) {
+    const v = formData.get(`decl_${d.code}`);
+    if (v === "evet") out[d.code] = true;
+    else if (v === "hayir") out[d.code] = false;
+  }
+  return out;
+}
 
 export function formDataToObject(formData: FormData, arrayKeys: string[] = []): Record<string, unknown> {
   const out: Record<string, unknown> = {};

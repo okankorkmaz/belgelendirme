@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/applications";
+import { isProgramCode, getProgram } from "@/lib/programs";
 
 const STATUS_LABEL: Record<string, string> = {
   draft: "Taslak",
@@ -12,7 +13,7 @@ export default async function PanelPage() {
   const { supabase, user } = await requireUser();
   const { data: applications } = await supabase
     .from("applications")
-    .select("id, status, updated_at, companies!inner(trade_name)")
+    .select("id, status, updated_at, companies!inner(trade_name), program_versions!inner(programs!inner(code))")
     .order("updated_at", { ascending: false });
 
   return (
@@ -31,10 +32,15 @@ export default async function PanelPage() {
         <ul className="mt-8 divide-y divide-gray-200 rounded-lg border border-gray-200">
           {applications.map((a) => {
             const company = a.companies as unknown as { trade_name: string };
+            const code = (a.program_versions as unknown as { programs: { code: string } }).programs.code;
+            const programName = isProgramCode(code) ? getProgram(code).shortName : code;
             return (
               <li key={a.id}>
                 <Link href={`/panel/basvuru/${a.id}`} className="flex items-center justify-between gap-4 p-4 hover:bg-gray-50">
-                  <span className="font-medium">{company.trade_name}</span>
+                  <span className="flex flex-col">
+                    <span className="font-medium">{company.trade_name}</span>
+                    <span className="text-sm text-gray-600">{programName}</span>
+                  </span>
                   <span className="text-sm text-gray-600">
                     {STATUS_LABEL[a.status] ?? a.status} ·{" "}
                     {new Date(a.updated_at).toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul" })}

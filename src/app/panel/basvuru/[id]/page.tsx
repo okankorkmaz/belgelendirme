@@ -4,13 +4,13 @@ import { loadApplication } from "@/lib/applications";
 
 export default async function UygunlukPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { application } = await loadApplication(id);
+  const { application, program } = await loadApplication(id);
 
   return (
     <div className="flex flex-col gap-6">
       <h2 className="text-lg font-semibold">Uygunluk ön kontrolü</h2>
       {application.eligibility ? (
-        <EligibilityResultView result={application.eligibility} />
+        <EligibilityResultView result={application.eligibility} agency={program.agency} />
       ) : (
         <p>Uygunluk henüz hesaplanmadı.</p>
       )}

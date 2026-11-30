@@ -4,10 +4,9 @@ import { z } from "zod";
 import { loadApplication, requireUser } from "@/lib/applications";
 import { validateBudget, type BudgetResult } from "@/lib/rules/budget";
 import { STEP_SLUGS } from "@/lib/steps";
-import { SURVEY_CODES } from "@/lib/survey";
 
 const answerSchema = z.object({
-  code: z.string().refine((c) => SURVEY_CODES.includes(c), "Bilinmeyen soru."),
+  code: z.string().min(1),
   answer: z.string().max(10_000, "Cevap 10.000 karakteri geçemez."),
 });
 
@@ -15,7 +14,8 @@ export async function saveAnswer(applicationId: string, code: string, answer: st
   const parsed = answerSchema.safeParse({ code, answer });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
-  await loadApplication(applicationId); // sahiplik kontrolü (RLS de engeller)
+  const ctx = await loadApplication(applicationId); // sahiplik kontrolü (RLS de engeller)
+  if (!ctx.program.survey.some((q) => q.code === parsed.data.code)) return { error: "Bilinmeyen soru." };
   const { supabase } = await requireUser();
   const { error } = await supabase
     .from("survey_answers")

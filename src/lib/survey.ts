@@ -45,7 +45,10 @@ export const SURVEY_QUESTIONS: SurveyQuestion[] = [
 
 export const SURVEY_CODES = SURVEY_QUESTIONS.map((q) => q.code);
 
-export function surveyProgress(answers: Record<string, string>): { answered: number; total: number } {
-  const answered = SURVEY_QUESTIONS.filter((q) => (answers[q.code] ?? "").trim().length > 0).length;
-  return { answered, total: SURVEY_QUESTIONS.length };
+export function surveyProgress(
+  answers: Record<string, string>,
+  questions: SurveyQuestion[] = SURVEY_QUESTIONS,
+): { answered: number; total: number } {
+  const answered = questions.filter((q) => (answers[q.code] ?? "").trim().length > 0).length;
+  return { answered, total: questions.length };
 }

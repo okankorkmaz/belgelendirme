@@ -5,6 +5,8 @@ import type { ExportPackage } from "./types";
 const pkg: ExportPackage = {
   documentTitle: "II. Bölüm Proje Bilgi Dokümanı",
   programTitle: "KOSGEB",
+  formTarget: "Proje Başvuru Formu (e-Devlet)",
+  includeFounderShare: true,
   generatedOn: "29.11.2026",
   company: {
     tradeName: "Örnek Yazılım Ltd. Şti.",

@@ -3,7 +3,8 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getActiveProgramVersion, loadApplication, requireUser } from "@/lib/applications";
-import { companyProfileSchema, eligibilityFormSchema, formDataToObject } from "@/lib/forms";
+import { companyProfileSchema, eligibilityFormSchema, formDataToObject, parseDeclarations } from "@/lib/forms";
+import { isProgramCode } from "@/lib/programs";
 import { checkEligibility } from "@/lib/rules/eligibility";
 
 export interface FormState {
@@ -17,8 +18,11 @@ export async function createApplication(_prev: FormState, formData: FormData): P
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const v = parsed.data;
 
+  if (!v.programCode || !isProgramCode(v.programCode)) return { error: "Program seçilmedi." };
+
   const { supabase, user } = await requireUser();
-  const program = await getActiveProgramVersion();
+  const program = await getActiveProgramVersion(v.programCode);
+  const declarations = parseDeclarations(formData, program.rules.eligibility.declarations);
   const eligibility = checkEligibility(
     {
       naceCodes: v.naceCodes,
@@ -26,6 +30,9 @@ export async function createApplication(_prev: FormState, formData: FormData): P
       founderSharePct: v.founderSharePct,
       hasTechnogirisimBadge: v.hasTechnogirisimBadge,
       entrepreneurFlags: v.entrepreneurFlags,
+      employeeCount: v.employeeCount,
+      legalForm: v.legalForm,
+      declarations,
     },
     program.rules,
   );
@@ -40,6 +47,8 @@ export async function createApplication(_prev: FormState, formData: FormData): P
       founder_share_pct: v.founderSharePct,
       has_technogirisim_badge: v.hasTechnogirisimBadge,
       entrepreneur_flags: v.entrepreneurFlags,
+      employee_count: v.employeeCount,
+      legal_form: v.legalForm,
     })
     .select("id")
     .single();
@@ -47,7 +56,7 @@ export async function createApplication(_prev: FormState, formData: FormData): P
 
   const { data: app, error: appError } = await supabase
     .from("applications")
-    .insert({ company_id: company.id, program_version_id: program.id, eligibility })
+    .insert({ company_id: company.id, program_version_id: program.id, eligibility, declarations })
     .select("id")
     .single();
   if (appError || !app) return { error: "Başvuru oluşturulamadı, tekrar deneyin." };
@@ -79,10 +88,12 @@ export async function updateCompanyProfile(
       founder_share_pct: v.founderSharePct,
       has_technogirisim_badge: v.hasTechnogirisimBadge,
       entrepreneur_flags: v.entrepreneurFlags,
+      legal_form: v.legalForm,
     })
     .eq("id", ctx.company.id);
   if (error) return { error: "Profil kaydedilemedi, tekrar deneyin." };
 
+  const declarations = parseDeclarations(formData, ctx.rules.eligibility.declarations);
   const eligibility = checkEligibility(
     {
       naceCodes: v.naceCodes,
@@ -90,10 +101,13 @@ export async function updateCompanyProfile(
       founderSharePct: v.founderSharePct,
       hasTechnogirisimBadge: v.hasTechnogirisimBadge,
       entrepreneurFlags: v.entrepreneurFlags,
+      employeeCount: v.employeeCount,
+      legalForm: v.legalForm,
+      declarations,
     },
     ctx.rules,
   );
-  await supabase.from("applications").update({ eligibility }).eq("id", applicationId);
+  await supabase.from("applications").update({ eligibility, declarations }).eq("id", applicationId);
 
   revalidatePath(`/panel/basvuru/${applicationId}`, "layout");
   return { saved: true };
