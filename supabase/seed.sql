@@ -1,9 +1,11 @@
 -- Bu dosya scripts/generate-seed.ts ile üretilir; elle düzenlemeyin.
 -- src/lib/rules/seed.test.ts TypeScript kural setleriyle farkı yakalar.
+-- Windows'ta dosya başka kodlamayla okunursa Türkçe karakterler bozulmasın diye:
+set client_encoding = 'UTF8';
 
 insert into public.programs (code, name)
 values ('kosgeb-gdp-isgelistirme', 'KOSGEB Girişimci Destek Programı — İş Geliştirme Desteği')
-on conflict (code) do nothing;
+on conflict (code) do update set name = excluded.name;
 
 insert into public.program_versions (program_id, version, valid_from, source_url, rules, checklist, published_at)
 select p.id, '2026.1', '2026-01-01',
@@ -201,7 +203,7 @@ on conflict (program_id, version) do update set rules = excluded.rules, checklis
 
 insert into public.programs (code, name)
 values ('tubitak-1507', 'TÜBİTAK 1507 KOBİ Ar-Ge Başlangıç Destek Programı')
-on conflict (code) do nothing;
+on conflict (code) do update set name = excluded.name;
 
 insert into public.program_versions (program_id, version, valid_from, source_url, rules, checklist, published_at)
 select p.id, '2026.2', '2026-07-13',
