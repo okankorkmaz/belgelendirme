@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/applications";
 import { isProgramCode, getProgram } from "@/lib/programs";
+import { signOut } from "../giris/actions";
 
 const STATUS_LABEL: Record<string, string> = {
   draft: "Taslak",
@@ -21,7 +22,17 @@ export default async function PanelPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">Başvurularım</h1>
-          <p className="mt-1 text-sm text-gray-600">{user.email}</p>
+          <div className="mt-1 flex flex-wrap items-center gap-3 text-sm text-gray-600">
+            <span>{user.email}</span>
+            <Link href="/panel/sifre" className="text-blue-700">
+              Şifre
+            </Link>
+            <form action={signOut}>
+              <button type="submit" className="text-blue-700">
+                Çıkış
+              </button>
+            </form>
+          </div>
         </div>
         <Link href="/panel/yeni" className="rounded-md bg-blue-700 px-4 py-2 font-medium text-white">
           Yeni başvuru
